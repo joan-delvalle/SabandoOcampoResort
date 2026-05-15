@@ -1,0 +1,56 @@
+@model SabandoOcampoResort.Models.Room
+@{
+    ViewData["Title"] = "Edit Room";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title"><i class="bi bi-pencil-square me-2 text-primary"></i>Edit Room / Cottage</h1>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+
+<div class="form-card">
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="RoomID" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2 mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="RoomName" class="form-label"></label>
+            <input asp-for="RoomName" class="form-control" />
+            <span asp-validation-for="RoomName" class="text-danger small"></span>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label asp-for="Capacity" class="form-label"></label>
+                <input asp-for="Capacity" type="number" class="form-control" min="1" />
+                <span asp-validation-for="Capacity" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Price" class="form-label">Price per Night (₱)</label>
+                <input asp-for="Price" type="number" step="0.01" class="form-control" min="0" />
+                <span asp-validation-for="Price" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Status" class="form-label"></label>
+            <select asp-for="Status" class="form-select">
+                <option value="Available">Available</option>
+                <option value="Occupied">Occupied</option>
+                <option value="Maintenance">Under Maintenance</option>
+            </select>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="Description" class="form-label">Description <span class="text-muted">(optional)</span></label>
+            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i>Update Room</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>

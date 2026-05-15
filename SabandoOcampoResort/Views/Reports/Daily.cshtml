@@ -1,0 +1,112 @@
+@model IEnumerable<SabandoOcampoResort.Models.Booking>
+@{
+    ViewData["Title"] = "Daily Report";
+    var date = (DateTime)ViewBag.Date;
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title"><i class="bi bi-bar-chart-fill me-2 text-primary"></i>Daily Report</h1>
+        <p class="page-subtitle">@date.ToString("MMMM dd, yyyy")</p>
+    </div>
+    <div class="d-flex gap-2">
+        <form method="get" class="d-flex gap-2">
+            <input type="date" name="date" value="@date.ToString("yyyy-MM-dd")" class="form-control" data-notoday="true" />
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search me-1"></i>View</button>
+        </form>
+        <button onclick="window.print()" class="btn btn-outline-secondary">
+            <i class="bi bi-printer me-1"></i>Print
+        </button>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon blue"><i class="bi bi-calendar-plus"></i></div>
+            <div class="stat-info">
+                <div class="stat-value">@ViewBag.NewBookings</div>
+                <div class="stat-label">New Bookings</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon green"><i class="bi bi-box-arrow-in-right"></i></div>
+            <div class="stat-info">
+                <div class="stat-value">@ViewBag.CheckIns</div>
+                <div class="stat-label">Check-Ins</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon orange"><i class="bi bi-box-arrow-right"></i></div>
+            <div class="stat-info">
+                <div class="stat-value">@ViewBag.CheckOuts</div>
+                <div class="stat-label">Check-Outs</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon green"><i class="bi bi-cash-coin"></i></div>
+            <div class="stat-info">
+                <div class="stat-value">₱@((decimal)ViewBag.TotalRevenue).ToString("NO")</div>
+                <div class="stat-label">Revenue</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h6 class="card-title">Booking Activity for @date.ToString("MMMM dd, yyyy")</h6>
+        <span class="text-muted small">@Model.Count() record(s)</span>
+    </div>
+    <div class="card-body p-0">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Customer</th>
+                            <th>Room</th>
+                            <th>Check-In</th>
+                            <th>Check-Out</th>
+                            <th>Nights</th>
+                            <th>Status</th>
+                            <th>Payment</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var b in Model)
+                        {
+                            <tr>
+                                <td>#@b.BookingID</td>
+                                <td>@b.Customer?.FullName</td>
+                                <td>@b.Room?.RoomName</td>
+                                <td>@b.CheckInDate.ToString("MM/dd/yyyy")</td>
+                                <td>@b.CheckOutDate.ToString("MM/dd/yyyy")</td>
+                                <td>@b.Nights</td>
+                                <td><span class="badge-status status-@b.Status.ToLower()">@b.Status</span></td>
+                                <td><span class="badge-status status-@(b.Payment?.PaymentStatus.ToLower() ?? "unpaid")">@(b.Payment?.PaymentStatus ?? "Unpaid")</span></td>
+                                <td>@(b.Payment != null ? "₱" + b.Payment.Amount.ToString("N2") : "-")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="bi bi-calendar-x"></i>
+                <p>No booking activity for this date.</p>
+            </div>
+        }
+    </div>
+</div>

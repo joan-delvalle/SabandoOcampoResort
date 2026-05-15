@@ -1,0 +1,91 @@
+@model IEnumerable<SabandoOcampoResort.Models.Room>
+@{
+    ViewData["Title"] = "Rooms & Cottages";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title"><i class="bi bi-house-fill me-2 text-primary"></i>Rooms & Cottages</h1>
+        <p class="page-subtitle">Manage resort accommodations</p>
+    </div>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i> Add Room/Cottage
+        </a>
+    }
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <form method="get" class="d-flex gap-2 flex-wrap">
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Search room name..." style="max-width:240px" />
+            <select name="status" class="form-select" style="max-width:160px">
+                <option value="">All Status</option>
+                <option value="Available" selected="@(ViewBag.Status == "Available")">Available</option>
+                <option value="Occupied" selected="@(ViewBag.Status == "Occupied")">Occupied</option>
+                <option value="Maintenance" selected="@(ViewBag.Status == "Maintenance")">Maintenance</option>
+            </select>
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-filter me-1"></i>Filter</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+        </form>
+    </div>
+    <div class="card-body p-0">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Capacity</th>
+                            <th>Price / Night</th>
+                            <th>Description</th>
+                            <th>Status</th>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <th class="text-center">Actions</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model)
+                        {
+                            <tr>
+                                <td><span class="text-muted">#@r.RoomID</span></td>
+                                <td><strong>@r.RoomName</strong></td>
+                                <td><i class="bi bi-people me-1 text-muted"></i>@r.Capacity pax</td>
+                                <td class="fw-600 text-primary">₱@r.Price.ToString("N0")</td>
+                                <td class="text-muted small">@(r.Description ?? "-")</td>
+                                <td>
+                                    <span class="badge-status status-@r.Status.ToLower()">@r.Status</span>
+                                </td>
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <td class="text-center">
+                                        <div class="d-flex gap-1 justify-content-center">
+                                            <a asp-action="Edit" asp-route-id="@r.RoomID" class="btn btn-sm btn-outline-primary" title="Edit">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <a asp-action="Delete" asp-route-id="@r.RoomID" class="btn btn-sm btn-outline-danger" title="Delete">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="bi bi-house"></i>
+                <p>No rooms found.</p>
+            </div>
+        }
+    </div>
+</div>

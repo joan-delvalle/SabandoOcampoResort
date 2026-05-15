@@ -1,0 +1,63 @@
+@model SabandoOcampoResort.ViewModels.BookingViewModel
+@{
+    ViewData["Title"] = "Edit Booking";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title"><i class="bi bi-pencil-square me-2 text-primary"></i>Edit Booking #@Model.BookingID</h1>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+
+<div class="form-card">
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="BookingID" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2 mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="CustomerID" class="form-label"></label>
+            <select asp-for="CustomerID" asp-items="Model.Customers" class="form-select"></select>
+            <span asp-validation-for="CustomerID" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="RoomID" class="form-label"></label>
+            <select asp-for="RoomID" asp-items="Model.Rooms" class="form-select"></select>
+            <span asp-validation-for="RoomID" class="text-danger small"></span>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label asp-for="CheckInDate" class="form-label"></label>
+                <input asp-for="CheckInDate" type="date" class="form-control" id="CheckInDate" data-notoday="true" />
+                <span asp-validation-for="CheckInDate" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="CheckOutDate" class="form-label"></label>
+                <input asp-for="CheckOutDate" type="date" class="form-control" id="CheckOutDate" data-notoday="true" />
+                <span asp-validation-for="CheckOutDate" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Status" class="form-label"></label>
+            <select asp-for="Status" class="form-select">
+                <option value="Pending">Pending</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Cancelled">Cancelled</option>
+                <option value="CheckedOut">Checked Out</option>
+            </select>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="Notes" class="form-label">Notes <span class="text-muted">(optional)</span></label>
+            <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i>Update Booking</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,88 @@
+@model SabandoOcampoResort.ViewModels.BookingViewModel
+@{
+    ViewData["Title"] = "New Booking";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title"><i class="bi bi-plus-circle me-2 text-primary"></i>New Booking</h1>
+        <p class="page-subtitle">Create a reservation for a guest</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="form-card">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2 mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="CustomerID" class="form-label"></label>
+                    <select asp-for="CustomerID" asp-items="Model.Customers" class="form-select">
+                        <option value="">-- Select Customer --</option>
+                    </select>
+                    <span asp-validation-for="CustomerID" class="text-danger small"></span>
+                    <div class="mt-1">
+                        <a asp-controller="Customers" asp-action="Create" target="_blank" class="small text-primary">
+                            <i class="bi bi-plus-circle me-1"></i>Add new customer
+                        </a>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="RoomID" class="form-label"></label>
+                    <select asp-for="RoomID" asp-items="Model.Rooms" class="form-select">
+                        <option value="">-- Select Room/Cottage --</option>
+                    </select>
+                    <span asp-validation-for="RoomID" class="text-danger small"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="CheckInDate" class="form-label"></label>
+                        <input asp-for="CheckInDate" type="date" class="form-control" id="CheckInDate" />
+                        <span asp-validation-for="CheckInDate" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="CheckOutDate" class="form-label"></label>
+                        <input asp-for="CheckOutDate" type="date" class="form-control" id="CheckOutDate" />
+                        <span asp-validation-for="CheckOutDate" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Status" class="form-label"></label>
+                    <select asp-for="Status" class="form-select">
+                        <option value="Pending">Pending</option>
+                        <option value="Confirmed">Confirmed</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Notes" class="form-label">Notes <span class="text-muted">(optional)</span></label>
+                    <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Special requests, notes..."></textarea>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i>Create Booking</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header"><h6 class="card-title"><i class="bi bi-info-circle me-2 text-primary"></i>Booking Tips</h6></div>
+            <div class="card-body">
+                <ul class="list-unstyled small text-muted mb-0">
+                    <li class="mb-2"><i class="bi bi-shield-check text-success me-2"></i>The system automatically prevents double bookings.</li>
+                    <li class="mb-2"><i class="bi bi-calendar-check text-primary me-2"></i>Check-out date must be after check-in date.</li>
+                    <li class="mb-2"><i class="bi bi-cash text-warning me-2"></i>Record payment separately after creating the booking.</li>
+                    <li><i class="bi bi-search text-info me-2"></i>Use <a asp-action="Availability">Availability Checker</a> to find available rooms first.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

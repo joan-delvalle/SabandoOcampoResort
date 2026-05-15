@@ -1,0 +1,107 @@
+@model SabandoOcampoResort.Models.Booking
+@{
+    ViewData["Title"] = $"Booking #{Model.BookingID}";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title"><i class="bi bi-calendar-event me-2 text-primary"></i>Booking #@Model.BookingID</h1>
+        <p class="page-subtitle">Reservation Details</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.BookingID" class="btn btn-outline-primary"><i class="bi bi-pencil me-1"></i>Edit</a>
+        <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header"><h6 class="card-title">Booking Information</h6></div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Booking ID</dt>
+                    <dd class="col-sm-7"><strong>#@Model.BookingID</strong></dd>
+                    <dt class="col-sm-5">Booking Date</dt>
+                    <dd class="col-sm-7">@Model.BookingDate.ToString("MMMM dd, yyyy hh:mm tt")</dd>
+                    <dt class="col-sm-5">Check-In</dt>
+                    <dd class="col-sm-7">@Model.CheckInDate.ToString("MMMM dd, yyyy")</dd>
+                    <dt class="col-sm-5">Check-Out</dt>
+                    <dd class="col-sm-7">@Model.CheckOutDate.ToString("MMMM dd, yyyy")</dd>
+                    <dt class="col-sm-5">Duration</dt>
+                    <dd class="col-sm-7">@Model.Nights night(s)</dd>
+                    <dt class="col-sm-5">Status</dt>
+                    <dd class="col-sm-7"><span class="badge-status status-@Model.Status.ToLower().Replace(" ", "")">@Model.Status</span></dd>
+                    @if (!string.IsNullOrEmpty(Model.Notes))
+                    {
+                        <dt class="col-sm-5">Notes</dt>
+                        <dd class="col-sm-7">@Model.Notes</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header"><h6 class="card-title">Customer</h6></div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Name</dt>
+                    <dd class="col-sm-7">@Model.Customer?.FullName</dd>
+                    <dt class="col-sm-5">Contact</dt>
+                    <dd class="col-sm-7">@Model.Customer?.ContactNumber</dd>
+                    <dt class="col-sm-5">Email</dt>
+                    <dd class="col-sm-7">@(Model.Customer?.Email ?? "-")</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header"><h6 class="card-title">Room / Cottage</h6></div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Room</dt>
+                    <dd class="col-sm-7">@Model.Room?.RoomName</dd>
+                    <dt class="col-sm-5">Capacity</dt>
+                    <dd class="col-sm-7">@Model.Room?.Capacity pax</dd>
+                    <dt class="col-sm-5">Rate / Night</dt>
+                    <dd class="col-sm-7">₱@Model.Room?.Price.ToString("N2")</dd>
+                    <dt class="col-sm-5">Total Amount</dt>
+                    <dd class="col-sm-7"><strong class="text-primary">₱@((Model.Room?.Price * Model.Nights)?.ToString("N2") ?? "0.00")</strong></dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title">Payment</h6>
+                @if (Model.Payment == null)
+                {
+                    <a asp-controller="Payments" asp-action="Create" asp-route-bookingId="@Model.BookingID" class="btn btn-sm btn-success">
+                        <i class="bi bi-cash me-1"></i>Record Payment
+                    </a>
+                }
+            </div>
+            <div class="card-body">
+                @if (Model.Payment != null)
+                {
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5">Amount Paid</dt>
+                        <dd class="col-sm-7">₱@Model.Payment.Amount.ToString("N2")</dd>
+                        <dt class="col-sm-5">Status</dt>
+                        <dd class="col-sm-7"><span class="badge-status status-@Model.Payment.PaymentStatus.ToLower()">@Model.Payment.PaymentStatus</span></dd>
+                        <dt class="col-sm-5">Method</dt>
+                        <dd class="col-sm-7">@(Model.Payment.PaymentMethod ?? "-")</dd>
+                        <dt class="col-sm-5">Date</dt>
+                        <dd class="col-sm-7">@(Model.Payment.PaymentDate?.ToString("MM/dd/yyyy") ?? "-")</dd>
+                    </dl>
+                }
+                else
+                {
+                    <p class="text-muted small mb-0"><i class="bi bi-exclamation-circle me-1"></i>No payment recorded yet.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

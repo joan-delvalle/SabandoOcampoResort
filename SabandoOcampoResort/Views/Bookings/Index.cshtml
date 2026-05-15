@@ -1,0 +1,107 @@
+@model IEnumerable<SabandoOcampoResort.Models.Booking>
+@{
+    ViewData["Title"] = "Bookings";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title"><i class="bi bi-calendar-check-fill me-2 text-primary"></i>Bookings</h1>
+        <p class="page-subtitle">Manage all resort reservations</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i> New Booking
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-header flex-wrap gap-2">
+        <form method="get" class="d-flex gap-2 flex-wrap w-100">
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Search customer or room..." style="max-width:220px" />
+            <select name="status" class="form-select" style="max-width:150px">
+                <option value="">All Status</option>
+                <option value="Pending" selected="@(ViewBag.Status == "Pending")">Pending</option>
+                <option value="Confirmed" selected="@(ViewBag.Status == "Confirmed")">Confirmed</option>
+                <option value="Cancelled" selected="@(ViewBag.Status == "Cancelled")">Cancelled</option>
+                <option value="CheckedOut" selected="@(ViewBag.Status == "CheckedOut")">Checked Out</option>
+            </select>
+            <input type="date" name="from" value="@ViewBag.From" class="form-control" style="max-width:150px" data-notoday="true" />
+            <input type="date" name="to" value="@ViewBag.To" class="form-control" style="max-width:150px" data-notoday="true" />
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-filter me-1"></i>Filter</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+        </form>
+    </div>
+    <div class="card-body p-0">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Customer</th>
+                            <th>Room / Cottage</th>
+                            <th>Check-In</th>
+                            <th>Check-Out</th>
+                            <th>Nights</th>
+                            <th>Status</th>
+                            <th>Payment</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var b in Model)
+                        {
+                            <tr>
+                                <td><strong>#@b.BookingID</strong></td>
+                                <td>@b.Customer?.FullName</td>
+                                <td class="text-muted">@b.Room?.RoomName</td>
+                                <td>@b.CheckInDate.ToString("MM/dd/yyyy")</td>
+                                <td>@b.CheckOutDate.ToString("MM/dd/yyyy")</td>
+                                <td class="text-center">@b.Nights</td>
+                                <td>
+                                    <span class="badge-status status-@b.Status.ToLower().Replace(" ", "")">@b.Status</span>
+                                </td>
+                                <td>
+                                    @if (b.Payment != null)
+                                    {
+                                        <span class="badge-status status-@b.Payment.PaymentStatus.ToLower()">@b.Payment.PaymentStatus</span>
+                                    }
+                                    else
+                                    {
+                                        <a asp-controller="Payments" asp-action="Create" asp-route-bookingId="@b.BookingID" class="badge-status status-unpaid text-decoration-none">Unpaid</a>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-flex gap-1 justify-content-center">
+                                        <a asp-action="Details" asp-route-id="@b.BookingID" class="btn btn-sm btn-outline-secondary" title="View">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@b.BookingID" class="btn btn-sm btn-outline-primary" title="Edit">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        @if (b.Status != "Cancelled")
+                                        {
+                                            <form asp-action="Cancel" asp-route-id="@b.BookingID" method="post" class="form-cancel">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-sm btn-outline-warning" title="Cancel Booking">
+                                                    <i class="bi bi-x-circle"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="bi bi-calendar-x"></i>
+                <p>No bookings found. <a asp-action="Create">Create a new booking.</a></p>
+            </div>
+        }
+    </div>
+</div>

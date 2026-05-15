@@ -1,0 +1,83 @@
+@model IEnumerable<SabandoOcampoResort.Models.Payment>
+@{
+    ViewData["Title"] = "Payments";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title"><i class="bi bi-cash-stack me-2 text-primary"></i>Payments</h1>
+        <p class="page-subtitle">Track and manage all payment records</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i> Record Payment
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <form method="get" class="d-flex gap-2">
+            <select name="status" class="form-select" style="max-width:160px">
+                <option value="">All Payments</option>
+                <option value="Paid" selected="@(ViewBag.Status == "Paid")">Paid</option>
+                <option value="Unpaid" selected="@(ViewBag.Status == "Unpaid")">Unpaid</option>
+                <option value="Partial" selected="@(ViewBag.Status == "Partial")">Partial</option>
+            </select>
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-filter me-1"></i>Filter</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+        </form>
+        <span class="ms-auto text-muted small">
+            Total Collected: <strong class="text-success">₱@Model.Where(p => p.PaymentStatus == "Paid").Sum(p => p.Amount).ToString("N2")</strong>
+        </span>
+    </div>
+    <div class="card-body p-0">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Booking</th>
+                            <th>Customer</th>
+                            <th>Room</th>
+                            <th>Amount</th>
+                            <th>Method</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in Model)
+                        {
+                            <tr>
+                                <td><span class="text-muted">#@p.PaymentID</span></td>
+                                <td><strong>#@p.BookingID</strong></td>
+                                <td>@p.Booking?.Customer?.FullName</td>
+                                <td class="text-muted">@p.Booking?.Room?.RoomName</td>
+                                <td class="fw-600 text-primary">₱@p.Amount.ToString("N2")</td>
+                                <td>@(p.PaymentMethod ?? "-")</td>
+                                <td>@(p.PaymentDate?.ToString("MM/dd/yyyy") ?? "-")</td>
+                                <td>
+                                    <span class="badge-status status-@p.PaymentStatus.ToLower()">@p.PaymentStatus</span>
+                                </td>
+                                <td class="text-center">
+                                    <a asp-action="Edit" asp-route-id="@p.PaymentID" class="btn btn-sm btn-outline-primary" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="bi bi-cash"></i>
+                <p>No payment records found. <a asp-action="Create">Record the first payment.</a></p>
+            </div>
+        }
+    </div>
+</div>
